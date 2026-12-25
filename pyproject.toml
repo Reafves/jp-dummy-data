@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jp-dummy-data"
+version = "0.8.0"
+description = "日本の個人情報を模した合成データ生成器（汎用の個人データ・重複と表記ゆれを含むデータ・カナリアレコード）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "faker>=24",
+]
+
+[project.optional-dependencies]
+# 住所カナの生成に使う（Apache-2.0）
+kana = ["sudachipy>=0.6", "sudachidict_core"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+jpsynth = "jpsynth.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+jpsynth = ["resources/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
