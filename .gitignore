@@ -43,3 +43,6 @@ venv/
 
 # ---- 実験の出力 ----
 runs/
+
+# ---- ブラウザー版の出力（scripts/build_web.py） ----
+site/

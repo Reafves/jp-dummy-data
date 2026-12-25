@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>日本の個人情報ダミーデータ生成ツール</title>
+<meta name="description" content="システムのテストやデモに使う、架空の日本の個人データをブラウザーの中で作ります。Excel と CSV で保存できます。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d4f91'/%3E%3Cpath d='M3 5h10M3 8h10M3 11h6' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=__VERSION__">
+<script type="module" src="app.js?v=__VERSION__"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-t="title">日本の個人情報ダミーデータ生成ツール</h1>
+    <p data-t="lead">テストやデモに使う架空の個人データを作り、Excel か CSV で保存します。データはこのブラウザーの中で作られ、どこにも送信されません。</p>
+  </div>
+  <div class="lang" role="group" aria-label="Language / 言語">
+    <button type="button" data-lang="ja" lang="ja">日本語</button>
+    <button type="button" data-lang="en" lang="en">English</button>
+  </div>
+</header>
+<noscript><p class="message error">JavaScript を有効にしてください。 / Please enable JavaScript.</p></noscript>
+
+<main>
+  <section class="settings">
+    <div class="modes" role="radiogroup" data-aria="modeLabel">
+      <label><input type="radio" name="mode" value="people" checked><span data-t="modePeople">個人データ</span></label>
+      <label><input type="radio" name="mode" value="digits"><span data-t="modeDigits">番号だけ</span></label>
+    </div>
+
+    <form id="people" novalidate>
+      <div class="field">
+        <label for="count" data-t="count">人数</label>
+        <input id="count" type="number" inputmode="numeric" min="1" max="50000" value="100">
+        <div class="quick" data-for="count"><button type="button">10</button><button type="button">100</button><button type="button">1000</button><button type="button">10000</button></div>
+      </div>
+
+      <div class="field">
+        <label for="foreign" data-t="foreign">外国人の割合（%）</label>
+        <input id="foreign" type="number" inputmode="numeric" min="0" max="100" value="0" aria-describedby="foreignHint">
+        <p class="hint" id="foreignHint" data-t="foreignHint">国・地域の内訳は、日本の在留外国人統計に合わせます。</p>
+      </div>
+
+      <div class="field">
+        <label for="phones" data-t="phones">電話番号の範囲</label>
+        <input id="phones" type="text" autocomplete="off" placeholder="000-1234-xxxx" aria-describedby="phonesHint">
+        <p class="hint" id="phonesHint" data-t="phonesHint">x は 0〜9 のどれかになります。空欄なら、実在しない 000 で始まる番号にします。</p>
+      </div>
+
+      <fieldset class="field">
+        <legend data-t="columns">番号の列を足す</legend>
+        <ul id="columns"></ul>
+        <div class="quick" id="presets">
+          <button type="button" data-name="支店番号" data-name-en="branch_no" data-length="3" data-t="branch">＋ 支店番号</button>
+          <button type="button" data-name="口座番号" data-name-en="account_no" data-length="7" data-t="account">＋ 口座番号</button>
+          <button type="button" data-name="カード番号" data-name-en="card_no" data-length="16" data-t="card">＋ カード番号</button>
+          <button type="button" data-name="" data-name-en="" data-length="8" data-t="otherColumn">＋ その他</button>
+        </div>
+      </fieldset>
+
+      <details>
+        <summary data-t="more">くわしい設定</summary>
+        <div class="field">
+          <span class="label" id="birthLabel" data-t="birth">生年月日の範囲</span>
+          <div class="pair" role="group" aria-labelledby="birthLabel">
+            <input id="birthFrom" type="date" value="1940-01-01" data-aria="from"><span aria-hidden="true">–</span><input id="birthTo" type="date" value="2008-12-31" data-aria="to">
+          </div>
+        </div>
+        <div class="field">
+          <label for="domain" data-t="domain">メールのドメイン</label>
+          <input id="domain" type="text" autocomplete="off" placeholder="example.com">
+        </div>
+        <div class="field">
+          <label for="seed" data-t="seed">データの番号</label>
+          <input id="seed" type="number" inputmode="numeric" step="1" value="42" aria-describedby="seedHint">
+          <p class="hint" id="seedHint" data-t="seedHint">番号と設定が同じなら、毎回同じデータになります。別のデータがほしいときに変えます。</p>
+        </div>
+        <label class="check"><input id="uniform" type="checkbox"><span data-t="uniform">めずらしい姓も同じ割合で出す</span></label>
+      </details>
+
+      <button class="primary" type="submit" data-t="make">データを作る</button>
+    </form>
+
+    <form id="digits" novalidate hidden>
+      <div class="field">
+        <label for="length" data-t="length">桁数</label>
+        <input id="length" type="number" inputmode="numeric" min="1" max="64" value="7">
+        <div class="quick" data-for="length"><button type="button">3</button><button type="button">7</button><button type="button">16</button></div>
+      </div>
+      <div class="field">
+        <label for="amount" data-t="amount">個数</label>
+        <input id="amount" type="number" inputmode="numeric" min="1" max="50000" value="100">
+      </div>
+      <p class="hint" data-t="digitsHint">12 桁と 13〜19 桁では、個人番号・カード番号として正しくない番号だけを出します。そのため、カード番号の入力チェックではエラーになります。</p>
+      <button class="primary" type="submit" data-t="makeDigits">番号を作る</button>
+    </form>
+  </section>
+
+  <section class="result" aria-labelledby="resultTitle">
+    <h2 id="resultTitle" data-t="result">結果</h2>
+    <p id="status" role="status"></p>
+    <div id="error" class="message error" role="alert" hidden></div>
+    <div id="output" hidden>
+      <ul id="warnings"></ul>
+      <div class="downloads">
+        <button type="button" class="primary" data-kind="xlsx" data-t="xlsx">Excel で保存</button>
+        <button type="button" data-kind="csv" data-t="csv">CSV で保存</button>
+        <button type="button" id="again" data-t="again">別のデータにする</button>
+      </div>
+      <p class="hint" data-t="excelHint">Excel で開くなら「Excel で保存」を選んでください。CSV を Excel で直接開くと、先頭の 0 が消えます。</p>
+      <div class="table" tabindex="0" role="region" data-aria="preview"><table><thead></thead><tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p data-t="rule">作ったデータを、電話・SMS・メール・郵便の送信や決済に使わないでください。</p>
+  <p><a data-href="guide" href="https://github.com/Reafves/jp-dummy-data/blob/main/docs/guide.md" data-t="guide">使い方ガイド</a> <a href="https://github.com/Reafves/jp-dummy-data">GitHub</a></p>
+</footer>
+</body>
+</html>
