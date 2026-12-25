@@ -4,6 +4,10 @@
 
 A generator of synthetic personal data modelled on Japan. It uses no real people and no real records.
 
+**The [browser version](https://reafves.github.io/jp-dummy-data/) needs no installation.** Choose the number of people and press a button to save people or numbers as Excel or CSV. The data is made inside your browser and is not sent anywhere.
+
+To use the commands instead, install the tool as described below.
+
 **New here? Start with the [user guide](docs/guide.en.md).** It covers installation, step-by-step instructions with real output for every command, all options and columns, and how to fix errors.
 
 | What you can make | Command | Description |
